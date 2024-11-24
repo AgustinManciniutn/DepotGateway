@@ -25,3 +25,11 @@ var Authentication = struct {
 	JWTBearerScheme: "JWTBearerSheme",
 	APIClientScheme: "ApiClientScheme",
 }
+
+var RequestContext = struct {
+	WebContext       string
+	ApiClientContext string
+}{
+	WebContext:       "WebContext",
+	ApiClientContext: "ApiClientContext",
+}

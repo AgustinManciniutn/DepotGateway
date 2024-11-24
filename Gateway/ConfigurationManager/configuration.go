@@ -29,7 +29,7 @@ func GetConfiguration() *Configuration {
 // during application initialization to guarantee that the configuration is
 // available and valid.
 func ensureLoad() *Configuration {
-	var config, err = loadConfig("./development-config.json")
+	var config, err = loadConfig("./Gateway/development-config.json")
 	if err != nil {
 		panic(fmt.Sprintf("Fatal error: Failed to load configuration file: %v", err))
 	} else {
