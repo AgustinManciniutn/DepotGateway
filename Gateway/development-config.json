@@ -1,0 +1,12 @@
+{
+    "server": {
+        "port": 8080,
+        "timeout": 30
+    },
+    "api": {
+        "baseUrl": "https://example.com"
+    },
+    "logging": {
+        "level": "info"
+    }
+}
