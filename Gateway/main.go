@@ -26,42 +26,36 @@ func main() {
 
 	var https8080proxy = proxyHandler.New(proxyHandler.URIOptions{
 		Scheme:   "http",
-		Domain:   "localhost",
+		Host:     "localhost",
 		Port:     5066,
 		BasePath: "",
 	})
 
 	var ws44339Proxy = proxyHandler.New(proxyHandler.URIOptions{
 		Scheme:   "wss",
-		Domain:   "localhost",
+		Host:     "localhost",
 		Port:     44339,
 		BasePath: "",
 	})
 
 	var ws44377Proxy = proxyHandler.New(proxyHandler.URIOptions{
 		Scheme:   "wss",
-		Domain:   "localhost",
+		Host:     "localhost",
 		Port:     44377,
 		BasePath: "",
 	})
 
 	var ws51347Proxy = proxyHandler.New(proxyHandler.URIOptions{
 		Scheme:   "ws",
-		Domain:   "localhost",
+		Host:     "localhost",
 		Port:     51347,
 		BasePath: "/Depot",
 	})
 
 	builder := pipelines.GetBuilder()
 
-	//builder.AddHandler(https8080proxy.ProxyHandler)
-	//builder.AddHandler(ws44339Proxy.ProxyHandler)
-	//builder.AddHandler(ws44377Proxy.ProxyHandler)
-	//builder.AddHandler(ws51347Proxy.ProxyHandler)
-
-	//builder.AddHandler(middleware.AuthMiddleware)
-	builder.AddHandler(app.AuthMiddleware.Handle)
-	builder.AddHandler(https8080proxy.ProxyHandlerAndReturn)
+	builder.AddPipelineSection(app.AuthMiddleware.Handle)
+	builder.AddPipelineSection(https8080proxy.ProxyHandlerAndReturn)
 
 	var pipeline = builder.BuildPipeline()
 

@@ -27,7 +27,7 @@ func GetBuilder() *Builder {
 
 // Adds a handler to the pipeline builder's MiddlewareHandlers, the handler should return a bool that determines weather to move next or not.
 // Add each handler in the same order the pipeline is intended to be built.
-func (builder *Builder) AddHandler(function func(http.ResponseWriter, *http.Request) bool) {
+func (builder *Builder) AddPipelineSection(function func(http.ResponseWriter, *http.Request) bool) {
 	if !builder.initialized {
 		panic("Initialize the builder before adding handlers.")
 	}
