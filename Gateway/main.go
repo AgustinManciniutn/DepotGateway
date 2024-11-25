@@ -2,20 +2,23 @@ package main
 
 import (
 	"fmt"
-	"gateway-domain/Constants"
 	"gateway-server/Application"
 	"gateway-server/ConfigurationManager"
 	"gateway-server/HttpGlobal/Pipeline"
-	"gateway-server/Middleware"
 	"gateway-server/Proxy"
 	"net/http"
 )
 
 func main() {
 	fmt.Println("Hello World")
-	fmt.Println(ApiConstants.Policies.WebPolicy) // This should work if Domain is defined as shown
 	var config = ConfigurationManager.GetConfiguration()
-	fmt.Println(config.API.BaseURL) // This should work if Domain is defined as shown
+	fmt.Println(config.API.BaseURL)
+
+	var app, err = app.InitializeApplication()
+
+	if err != nil {
+		panic("Error while initializing service pool.")
+	}
 
 	//ar https8080proxy = proxy.New("http://localhost:5066")
 	//ar ws44339Proxy = proxy.New("wss://localhost:44339")
@@ -57,6 +60,7 @@ func main() {
 	//builder.AddHandler(ws51347Proxy.ProxyHandler)
 
 	//builder.AddHandler(middleware.AuthMiddleware)
+	builder.AddHandler(app.AuthMiddleware.Handle)
 	builder.AddHandler(https8080proxy.ProxyHandlerAndReturn)
 
 	var pipeline = builder.BuildPipeline()
