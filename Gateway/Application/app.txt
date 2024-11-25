@@ -4,20 +4,23 @@ import (
 	"gateway-application/Services"
 	"gateway-core/IServices"
 	"gateway-server/Middleware"
+	"net/http"
+
 	"github.com/google/wire"
 )
 
 // wire.go
-type Application struct {
+type ApplicationWire struct {
 	IAuthService   IServices.IAuthService
 	AuthMiddleware *authMiddleware.AuthMiddleware
+	HttpClient     http.Client
 }
 
 func InitializeApplication() (*Application, error) {
 	wire.Build(
 		// Services
+		Services.NewHttpService,
 		Services.NewAuthService,
-
 		// Handlers
 
 		// Middleware
