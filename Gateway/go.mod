@@ -11,6 +11,9 @@ replace gateway-application => ../Application/
 require gateway-core v0.0.0
 replace gateway-core => ..\Core\
 
+require Globals v0.0.0
+replace Globals => ..\Globals\
+
 require github.com/gorilla/websocket v1.5.3
 
 require github.com/google/wire v0.6.0 // indirect

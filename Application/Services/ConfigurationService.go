@@ -1,4 +1,4 @@
-package ConfigurationManager
+package Services
 
 import (
 	"encoding/json"
@@ -8,8 +8,8 @@ import (
 
 type Configuration struct {
 	Server struct {
-		Port    int `json:"port"`
-		Timeout int `json:"timeout"`
+		BaseUri string `json:"baseUri"`
+		Port    int    `json:"port"`
 	} `json:"server"`
 	API struct {
 		BaseURL string `json:"baseUrl"`

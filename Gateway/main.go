@@ -2,8 +2,8 @@ package main
 
 import (
 	"fmt"
+	"gateway-application/Services"
 	"gateway-server/Application"
-	"gateway-server/ConfigurationManager"
 	"gateway-server/HttpGlobal/Pipeline"
 	"gateway-server/Proxy"
 	"net/http"
@@ -11,10 +11,10 @@ import (
 
 func main() {
 	fmt.Println("Hello World")
-	var config = ConfigurationManager.GetConfiguration()
+	var config = Services.GetConfiguration()
 	fmt.Println(config.API.BaseURL)
 
-	var app, err = app.InitializeApplication()
+	app, err := app.InitializeApplication()
 
 	if err != nil {
 		panic("Error while initializing service pool.")
@@ -65,7 +65,7 @@ func main() {
 
 	var pipeline = builder.BuildPipeline()
 
-	http.ListenAndServe(":8080", http.HandlerFunc(pipeline))
+	http.ListenAndServe(":8080", pipeline)
 
 	//blazor client framework related listening
 	http.ListenAndServe(":44339", http.HandlerFunc(ws44339Proxy.ProxyHandler))
