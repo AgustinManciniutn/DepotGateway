@@ -3,10 +3,12 @@ package main
 import (
 	"fmt"
 	"gateway-domain/Constants"
+	"gateway-server/Application"
 	"gateway-server/ConfigurationManager"
-	"net/http"
-	//"github.com/google/wire"
+	"gateway-server/HttpGlobal/Pipeline"
+	"gateway-server/Middleware"
 	"gateway-server/Proxy"
+	"net/http"
 )
 
 func main() {
@@ -47,7 +49,21 @@ func main() {
 		BasePath: "/Depot",
 	})
 
-	http.ListenAndServe(":8080", http.HandlerFunc(https8080proxy.ProxyHandler))
+	builder := pipelines.GetBuilder()
+
+	//builder.AddHandler(https8080proxy.ProxyHandler)
+	//builder.AddHandler(ws44339Proxy.ProxyHandler)
+	//builder.AddHandler(ws44377Proxy.ProxyHandler)
+	//builder.AddHandler(ws51347Proxy.ProxyHandler)
+
+	//builder.AddHandler(middleware.AuthMiddleware)
+	builder.AddHandler(https8080proxy.ProxyHandlerAndReturn)
+
+	var pipeline = builder.BuildPipeline()
+
+	http.ListenAndServe(":8080", http.HandlerFunc(pipeline))
+
+	//blazor client framework related listening
 	http.ListenAndServe(":44339", http.HandlerFunc(ws44339Proxy.ProxyHandler))
 	http.ListenAndServe(":44377", http.HandlerFunc(ws44377Proxy.ProxyHandler))
 	http.ListenAndServe(":51347", http.HandlerFunc(ws51347Proxy.ProxyHandler))
