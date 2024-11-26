@@ -47,13 +47,13 @@ func New(uriOptions URIOptions) *Proxy {
 	}
 }
 
-func (s *Proxy) ProxyHandlerAndReturn(w http.ResponseWriter, r *http.Request) bool {
-	s.ProxyHandler(w, r)
-	return true
+func (s *Proxy) MiddlewareHandler(next http.HandlerFunc) http.HandlerFunc {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		s.ProxyHandler(w, r)
+	})
 }
 
 func (s *Proxy) ProxyHandler(w http.ResponseWriter, r *http.Request) {
-
 	// Special handling for SignalR negotiation
 	//strings.ToLower(r.Header.Get("Upgrade")) == "websocket"
 	if strings.ToLower(r.Header.Get("Upgrade")) == "websocket" {

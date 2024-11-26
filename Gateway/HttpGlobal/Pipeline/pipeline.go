@@ -8,7 +8,7 @@ import (
 
 type Builder struct {
 	//public
-	MiddlewareHandlers []func(http.ResponseWriter, *http.Request) bool
+	MiddlewareHandlers [](func(next http.HandlerFunc) http.HandlerFunc)
 
 	//private
 	middlewareSet bool
@@ -27,36 +27,27 @@ func GetBuilder() *Builder {
 
 // Adds a handler to the pipeline builder's MiddlewareHandlers, the handler should return a bool that determines weather to move next or not.
 // Add each handler in the same order the pipeline is intended to be built.
-func (builder *Builder) AddPipelineSection(function func(http.ResponseWriter, *http.Request) bool) {
+func (builder *Builder) AddPipelineSection(nextFunction func(next http.HandlerFunc) http.HandlerFunc) {
 	if !builder.initialized {
 		panic("Initialize the builder before adding handlers.")
 	}
-	builder.MiddlewareHandlers = append(builder.MiddlewareHandlers, function)
+	builder.MiddlewareHandlers = append(builder.MiddlewareHandlers, nextFunction)
 }
 
-// Builds the pipeline with builder's MiddelwareHandlers, each handler should dictaminate weather to move forward down the pipeline or not.
+// BuildPipeline builds the pipeline by chaining the middleware handlers.
+// Each middleware wraps the next handler in the chain.
 //
-// Returns: a http.HandlerFunc that executes the handlers.
+// Returns: a http.HandlerFunc that executes the handlers in order.
 func (builder *Builder) BuildPipeline() http.HandlerFunc {
-	// Start with a "final handler" that does nothing or handles the request's end
-
-	var finalHandler http.HandlerFunc = func(w http.ResponseWriter, r *http.Request) {
-		// Final logic can go here
+	// Start with the final handler that does nothing or handles the request's end
+	finalHandler := func(w http.ResponseWriter, r *http.Request) {
+		// Final handler logic (if any)
 	}
 
-	// Build the pipeline by chaining middleware functions in reverse order
+	// Chain middleware in reverse order
 	for i := len(builder.MiddlewareHandlers) - 1; i >= 0; i-- {
 		middleware := builder.MiddlewareHandlers[i]
-		next := finalHandler
-
-		// Wrap each middleware function to call the next one
-		finalHandler = func(w http.ResponseWriter, r *http.Request) {
-			var goNext = middleware(w, r) // Call the current middleware
-			if goNext {
-				//recursive
-				next(w, r) // Call the next in the chain
-			}
-		}
+		finalHandler = middleware(finalHandler)
 	}
 
 	return finalHandler

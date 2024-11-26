@@ -54,13 +54,12 @@ func main() {
 
 	builder := pipelines.GetBuilder()
 
-	builder.AddPipelineSection(app.AuthMiddleware.Handle)
-	builder.AddPipelineSection(https8080proxy.ProxyHandlerAndReturn)
+	builder.AddPipelineSection(app.AuthMiddleware.MiddlewareHandler)
+	builder.AddPipelineSection(https8080proxy.MiddlewareHandler)
 
 	var pipeline = builder.BuildPipeline()
 
 	http.ListenAndServe(":8080", pipeline)
-
 	//blazor client framework related listening
 	http.ListenAndServe(":44339", http.HandlerFunc(ws44339Proxy.ProxyHandler))
 	http.ListenAndServe(":44377", http.HandlerFunc(ws44377Proxy.ProxyHandler))
