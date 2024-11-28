@@ -1,9 +1,9 @@
 {
     "server": {
-        "port": 8080,
-        "timeout": 30
+        "baseUri" : "http://localhost:5066",
+        "port": 5066
     },
-    "api": {
+    "gateway": {
         "baseUrl": "https://example.com"
     },
     "logging": {

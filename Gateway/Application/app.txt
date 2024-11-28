@@ -1,0 +1,45 @@
+//package app
+//
+//import (
+//	"gateway-application/Services"
+//	"gateway-core/IServices"
+//	"gateway-server/Middleware"
+//	"net/http"
+//
+//	"github.com/google/wire"
+//)
+//
+//// wire.go
+//type App struct {
+//	IAuthService IServices.IAuthService
+//	RateLimiter  IServices.IRateLimiter
+//
+//	AuthMiddleware        *middleware.AuthMiddleware
+//	RateLimiterMiddleware *middleware.RateLimiterMiddleware
+//
+//	HttpClient http.Client
+//}
+//
+//func InitializeApplicationWithWire() (*App, error) {
+//	wire.Build(
+//		// Services
+//		Services.NewHttpService,
+//		Services.NewAuthService,
+//
+//		wire.Value(Services.RateLimiterConfig{Rate: 5, Burst: 10}),
+//		Services.NewRateLimiter, //rate limiter service, exposes basic configuration setters.
+//		// Handlers
+//
+//		// Middleware
+//		middleware.NewAuthMiddleware,
+//		middleware.NewRateLimiterMiddleware,
+//
+//		// Wire bindings
+//		wire.Bind(new(IServices.IAuthService), new(*Services.AuthService)),
+//		wire.Bind(new(IServices.IRateLimiter), new(*Services.RateLimiter)),
+//
+//		wire.Struct(new(App), "*"),
+//	)
+//	return nil, nil
+//}
+//

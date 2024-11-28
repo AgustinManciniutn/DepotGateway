@@ -17,7 +17,7 @@ type Proxy struct {
 
 type URIOptions struct {
 	Scheme   string
-	Domain   string
+	Host     string
 	Port     int
 	BasePath string
 }
@@ -27,7 +27,7 @@ func buildUri(scheme string, domain string, port int, basePath string) string {
 }
 
 func buildUriWithOptions(options *URIOptions) string {
-	return options.Scheme + "://" + options.Domain + ":" + strconv.Itoa(options.Port) + options.BasePath
+	return options.Scheme + "://" + options.Host + ":" + strconv.Itoa(options.Port) + options.BasePath
 }
 
 func New(uriOptions URIOptions) *Proxy {
@@ -47,8 +47,13 @@ func New(uriOptions URIOptions) *Proxy {
 	}
 }
 
-func (s *Proxy) ProxyHandler(w http.ResponseWriter, r *http.Request) {
+func (s *Proxy) MiddlewareHandler(next http.HandlerFunc) http.HandlerFunc {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		s.ProxyHandler(w, r)
+	})
+}
 
+func (s *Proxy) ProxyHandler(w http.ResponseWriter, r *http.Request) {
 	// Special handling for SignalR negotiation
 	//strings.ToLower(r.Header.Get("Upgrade")) == "websocket"
 	if strings.ToLower(r.Header.Get("Upgrade")) == "websocket" {
@@ -81,7 +86,7 @@ func (s *Proxy) handleSignalRWebSocket(w http.ResponseWriter, r *http.Request) {
 
 	if strings.Contains(r.URL.Path, "_blazor") && r.URL.Scheme == "wss" {
 	}
-	backendURL := buildUri(scheme, s.UriOptions.Domain, s.UriOptions.Port, s.UriOptions.BasePath+r.URL.Path)
+	backendURL := buildUri(scheme, s.UriOptions.Host, s.UriOptions.Port, s.UriOptions.BasePath+r.URL.Path)
 
 	// Copy headers for backend connection
 	header := http.Header{}
@@ -221,13 +226,12 @@ func (s *Proxy) handleHTTP(w http.ResponseWriter, r *http.Request) {
 	client := &http.Client{}
 	resp, err := client.Do(req)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadGateway)
+		http.Error(w, "Could not reach our servers, try again later!", http.StatusBadGateway)
 		return
 	}
 	defer resp.Body.Close()
 
 	copyHeaderToHeader(w.Header(), resp.Header)
-
 	// Copy status and body
 	w.WriteHeader(resp.StatusCode)
 	io.Copy(w, resp.Body)
