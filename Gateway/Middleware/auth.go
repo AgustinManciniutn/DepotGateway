@@ -1,4 +1,4 @@
-package authMiddleware
+package middleware
 
 import (
 	"gateway-core/IServices"

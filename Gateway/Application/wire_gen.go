@@ -15,23 +15,36 @@ import (
 
 // Injectors from app.go:
 
-func InitializeApplication() (*Application, error) {
+func InitializeApplicationWithWire() (*App, error) {
 	client := Services.NewHttpService()
 	authService := Services.NewAuthService(client)
-	authMiddlewareAuthMiddleware := authMiddleware.NewAuthMiddleware(authService)
-	application := &Application{
-		IAuthService:   authService,
-		AuthMiddleware: authMiddlewareAuthMiddleware,
-		HttpClient:     client,
+	rateLimiterConfig := _wireRateLimiterConfigValue
+	rateLimiter := Services.NewRateLimiter(rateLimiterConfig)
+	authMiddleware := middleware.NewAuthMiddleware(authService)
+	rateLimiterMiddleware := middleware.NewRateLimiterMiddleware(rateLimiter)
+	app := &App{
+		IAuthService:          authService,
+		RateLimiter:           rateLimiter,
+		AuthMiddleware:        authMiddleware,
+		RateLimiterMiddleware: rateLimiterMiddleware,
+		HttpClient:            client,
 	}
-	return application, nil
+	return app, nil
 }
+
+var (
+	_wireRateLimiterConfigValue = Services.RateLimiterConfig{Rate: 5, Burst: 10}
+)
 
 // app.go:
 
 // wire.go
-type Application struct {
-	IAuthService   IServices.IAuthService
-	AuthMiddleware *authMiddleware.AuthMiddleware
-	HttpClient     http.Client
+type App struct {
+	IAuthService IServices.IAuthService
+	RateLimiter  IServices.IRateLimiter
+
+	AuthMiddleware        *middleware.AuthMiddleware
+	RateLimiterMiddleware *middleware.RateLimiterMiddleware
+
+	HttpClient http.Client
 }

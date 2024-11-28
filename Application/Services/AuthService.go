@@ -1,7 +1,7 @@
 package Services
 
 import (
-	"Globals/cache"
+	"Globals/cache/SyncMap"
 	"bytes"
 	"encoding/json"
 	"errors"

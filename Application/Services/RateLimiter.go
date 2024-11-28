@@ -2,7 +2,6 @@ package Services
 
 import (
 	"golang.org/x/time/rate"
-	"net/http"
 	"sync"
 )
 
@@ -14,12 +13,17 @@ type RateLimiter struct {
 	burst    int
 }
 
+type RateLimiterConfig struct {
+	Rate  int
+	Burst int
+}
+
 // NewRateLimiter initializes a new RateLimiter
-func NewRateLimiter(r rate.Limit, b int) *RateLimiter {
+func NewRateLimiter(config RateLimiterConfig) *RateLimiter {
 	return &RateLimiter{
 		limiters: make(map[string]*rate.Limiter),
-		rate:     r,
-		burst:    b,
+		rate:     rate.Limit(config.Rate),
+		burst:    config.Burst,
 	}
 }
 
@@ -38,17 +42,9 @@ func (rl *RateLimiter) GetLimiter(clientID string) *rate.Limiter {
 }
 
 // RateLimitMiddleware wraps an HTTP handler with rate-limiting logic
-func (rl *RateLimiter) RateLimitMiddleware(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// Example client ID from request (e.g., IP or API key)
-		clientID := r.RemoteAddr
+func (rl *RateLimiter) RateLimitMiddleware(clientID string) bool {
+	// Example client ID from request (e.g., IP or API key)
 
-		limiter := rl.GetLimiter(clientID)
-		if !limiter.Allow() {
-			http.Error(w, "Rate limit exceeded", http.StatusTooManyRequests)
-			return
-		}
-
-		next.ServeHTTP(w, r)
-	})
+	limiter := rl.GetLimiter(clientID)
+	return limiter.Allow()
 }

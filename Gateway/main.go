@@ -14,7 +14,7 @@ func main() {
 	var config = Services.GetConfiguration()
 	fmt.Println(config.API.BaseURL)
 
-	app, err := app.InitializeApplication()
+	app, err := app.InitializeApplicationWithWire()
 
 	if err != nil {
 		panic("Error while initializing service pool.")
@@ -54,6 +54,7 @@ func main() {
 
 	builder := pipelines.GetBuilder()
 
+	builder.AddPipelineSection(app.RateLimiterMiddleware.MiddlewareHandler)
 	builder.AddPipelineSection(app.AuthMiddleware.MiddlewareHandler)
 	builder.AddPipelineSection(https8080proxy.MiddlewareHandler)
 
